@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <style>
+    :root {
+      --bg: #0a0e1c;
+      --bg-2: #0d1226;
+      --surface: #121933;
+      --surface-hover: #17204a;
+      --border: #232c52;
+      --border-soft: #1a2140;
+      --text: #eef0f8;
+      --text-dim: #8288a3;
+      --accent-a: #38bdf8;
+      --accent-b: #8b5cf6;
+      --danger: #f87171;
+      --good: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 310px;
+      margin: 0;
+      background:
+        radial-gradient(600px 200px at 50% -40px, rgba(139, 92, 246, 0.16), transparent),
+        var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 16px 12px;
+    }
+
+    .logo-wrap {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+      box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.35), 0 2px 10px rgba(56, 189, 248, 0.25);
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .header-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .header h1 {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: 0.3px;
+    }
+
+    .header .tagline {
+      font-size: 10px;
+      color: var(--text-dim);
+      letter-spacing: 0.2px;
+    }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding: 0 16px;
+      margin-bottom: 6px;
+    }
+
+    #accounts {
+      padding: 0 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    #accounts::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    #accounts::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    .empty {
+      font-size: 12px;
+      color: var(--text-dim);
+      padding: 18px 6px;
+      text-align: center;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      margin: 0 6px;
+    }
+
+    .account {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .account:hover {
+      background: var(--surface-hover);
+      border-color: var(--border);
+    }
+
+    .account-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-dim);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 160px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 12.5px;
+      line-height: 1;
+      padding: 5px 7px;
+      border-radius: 5px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .edit:hover {
+      color: var(--accent-a);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .del {
+      /* Separated from .edit by the .actions gap plus its own padding, so a
+         click aimed at Edit can't land on Remove by mistake. */
+      margin-left: 2px;
+    }
+
+    .del:hover {
+      color: var(--danger);
+      background: rgba(248, 113, 113, 0.12);
+    }
+
+    .code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 5px;
+    }
+
+    .code {
+      font-family: "Cascadia Code", "SF Mono", Consolas, monospace;
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      cursor: pointer;
+      color: var(--text);
+      transition: color 0.15s ease;
+    }
+
+    .code:hover {
+      color: var(--accent-a);
+    }
+
+    .code.copied {
+      color: var(--good);
+    }
+
+    .ring {
+      width: 27px;
+      height: 27px;
+      flex-shrink: 0;
+    }
+
+    .ring circle {
+      fill: none;
+      stroke-width: 3;
+    }
+
+    .ring .track {
+      stroke: var(--border);
+    }
+
+    .ring .progress {
+      stroke: url(#ringGradient);
+      stroke-linecap: round;
+      transform: rotate(-90deg);
+      transform-origin: center;
+      transition: stroke-dashoffset 1s linear;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 14px 0 12px;
+    }
+
+    form {
+      padding: 0 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    input {
+      background: var(--bg-2);
+      border: 1px solid var(--border-soft);
+      color: var(--text);
+      font-size: 12.5px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    input::placeholder {
+      color: var(--text-dim);
+    }
+
+    input:focus {
+      border-color: var(--accent-a);
+      background: var(--surface);
+    }
+
+    button[type="submit"] {
+      background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+      color: #0a0e1c;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 2px;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    button[type="submit"]:hover {
+      opacity: 0.92;
+    }
+
+    button[type="submit"]:active {
+      transform: scale(0.98);
+    }
+
+    .form-buttons {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .form-buttons button[type="submit"] {
+      flex: 1;
+      margin-top: 0;
+    }
+
+    #cancel-edit-btn {
+      display: none;
+      flex-shrink: 0;
+      background: var(--bg-2);
+      border: 1px solid var(--border-soft);
+      color: var(--text-dim);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    #cancel-edit-btn:hover {
+      border-color: var(--text-dim);
+      color: var(--text);
+    }
+
+    #cancel-edit-btn.visible {
+      display: block;
+    }
+
+    .hint {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      text-align: center;
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+
+    .qr-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .qr-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .qr-btn {
+      flex-shrink: 0;
+      background: var(--bg-2);
+      border: 1px solid var(--border-soft);
+      color: var(--text);
+      font-size: 14px;
+      width: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .qr-btn:hover {
+      border-color: var(--accent-a);
+    }
+
+    .qr-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .qr-status {
+      font-size: 10.5px;
+      text-align: center;
+      min-height: 13px;
+      color: var(--text-dim);
+    }
+
+    .qr-status.ok {
+      color: var(--good);
+    }
+
+    .qr-status.err {
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0">
+    <defs>
+      <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#38bdf8" />
+        <stop offset="100%" stop-color="#8b5cf6" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="header">
+    <div class="logo-wrap">
+      <img src="logo.png" alt="" />
+    </div>
+    <div class="header-text">
+      <h1>Nexus TOTP</h1>
+      <span class="tagline">Local codes. Zero network calls.</span>
+    </div>
+  </div>
+
+  <div class="section-label">Accounts</div>
+  <div id="accounts"></div>
+
+  <div class="divider"></div>
+
+  <form id="add-form">
+    <input id="label" placeholder="Label (auto-filled if left blank)" />
+    <input id="domain" placeholder="Domain match (e.g. github.com)" required />
+    <div class="qr-row">
+      <input id="secret" placeholder="Secret key, or paste an otpauth:// URI" required />
+      <button type="button" class="qr-btn" id="qr-btn" title="Scan a QR code image">📷</button>
+      <input type="file" id="qr-file" accept="image/*" hidden />
+    </div>
+    <div class="qr-status" id="qr-status"></div>
+    <div class="form-buttons">
+      <button type="button" id="cancel-edit-btn">Cancel</button>
+      <button type="submit" id="submit-btn">Add account</button>
+    </div>
+    <div class="hint">Generated locally. Never leaves your browser.<br />Paste a QR screenshot with Ctrl+V.</div>
+  </form>
+
+  <script src="browser-api.js"></script>
+  <script src="totp.js"></script>
+  <script src="vendor-jsQR.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
